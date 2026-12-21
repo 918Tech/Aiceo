@@ -259,7 +259,6 @@ class SubscriptionManager:
     }
     
     def __init__(self, config_file="ai_ceo_config.json", debug_mode=False):
-    self.active_subscriptions = {}  # Ensure this is initialized
         """Initialize the enhanced subscription manager"""
         self.config_file = config_file
         self.debug_mode = debug_mode
@@ -278,11 +277,11 @@ class SubscriptionManager:
         self.trial_hours = self.config.get('subscription', {}).get('free_trial_hours', 3)
         self.equity_retention = self.config.get('subscription', {}).get('equity_retention', 51)
         
+        # Load active subscriptions before tier initialization can save the config.
+        self.active_subscriptions = self.config.get('subscription', {}).get('active_subscriptions', {})
+
         # Initialize subscription tiers
         self.subscription_tiers = self._initialize_tiers()
-        
-        # Load active subscriptions from config
-        self.active_subscriptions = self.config.get('subscription', {}).get('active_subscriptions', {})
         
         # Initialize collections
         self.registered_projects = {}

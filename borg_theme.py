@@ -501,7 +501,7 @@ class BorgAssimilationScreen(FloatLayout):
             text="ENTER YOUR IDEAS FOR ASSIMILATION",
             font_size=16,
             size_hint=(1, None),
-            height=dp(30)
+            size=(dp(300), dp(30))
         )
         
         self.idea_input = BorgGuiStyles.get_borg_input(

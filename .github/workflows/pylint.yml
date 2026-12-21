@@ -1,23 +1,39 @@
 name: Pylint
 
-on: [push]
+on: [push, pull_request]
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        python-version: ["3.8", "3.9", "3.10"]
+        # pyproject.toml requires Python >=3.11.
+        python-version: ["3.11", "3.12"]
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up Python ${{ matrix.python-version }}
-      uses: actions/setup-python@v3
-      with:
-        python-version: ${{ matrix.python-version }}
-    - name: Install dependencies
-      run: |
-        python -m pip install --upgrade pip
-        pip install pylint
-    - name: Analysing the code with pylint
-      run: |
-        pylint $(git ls-files '*.py')
+      - uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install declared dependencies and Pylint
+        run: |
+          python -m pip install --upgrade pip
+          python - <<'PY'
+          import subprocess, sys, tomllib
+          with open("pyproject.toml", "rb") as f:
+              dependencies = tomllib.load(f)["project"]["dependencies"]
+          subprocess.check_call([sys.executable, "-m", "pip", "install", "pylint==4.2.1", *dependencies])
+          PY
+          sudo apt-get update
+          sudo apt-get install -y python3-tk
+      - name: Compile Python source
+        run: python -m compileall -q .
+      - name: Regression tests
+        run: python -m unittest discover -s tests -v
+      - name: Gate on Python correctness errors
+        run: python -m pylint --errors-only --extension-pkg-allow-list=kivy $(git ls-files '*.py')
+      - name: Report style and maintainability findings (advisory)
+        run: python -m pylint --exit-zero --extension-pkg-allow-list=kivy $(git ls-files '*.py')
