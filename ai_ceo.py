@@ -174,6 +174,7 @@ class AICEO:
                             # Count lines of code
                             lines = content.count('\n')
                             # Look for imports/requires to identify dependencies
+                            imports = 0
                             if ext in ['.js', '.jsx', '.ts', '.tsx']:
                                 imports = content.count('import ') + content.count('require(')
                                 

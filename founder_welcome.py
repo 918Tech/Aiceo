@@ -173,7 +173,7 @@ BBGT and 918T tokens are a new path to justice.
     
     def get_ascii_logo(self):
         """Get ASCII art logo for 918 Technologies"""
-        return """
+        return r"""
   _____  __  ___    ______        __                __            _          
  / ___/ /  |/  /   /_  __/___  __/ /_  ____  ____  / /___  ____ _(_)__  _____
  \__ \ / /|_/ /     / / / __ \/ __/ __ \/ __ \/ __ \/ / __ \/ __ `/ / _ \/ ___/
@@ -293,9 +293,9 @@ def get_html_welcome(user_id=None):
             <button onclick="dismissWelcome()" style="background-color: #00a8ff; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; font-weight: bold;">Get Started</button>
         </div>
         <script>
-            function dismissWelcome() {
+            function dismissWelcome() {{
                 document.querySelector('.founder-welcome').style.display = 'none';
-            }
+            }}
         </script>
         """
     else:

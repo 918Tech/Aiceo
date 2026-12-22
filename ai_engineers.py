@@ -1335,7 +1335,8 @@ if __name__ == "__main__":
         "description": "Service for managing user accounts and authentication"
     })
     
-    print(f"Generated component with {len(component.split('\\n'))} lines of code")
+    line_count = len(component.splitlines())
+    print(f"Generated component with {line_count} lines of code")
     
     # Final team status
     final_status = team.get_team_status()

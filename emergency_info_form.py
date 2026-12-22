@@ -7,6 +7,7 @@ import json
 import logging
 import uuid
 from datetime import datetime
+from html import escape
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -232,6 +233,11 @@ def generate_emergency_info_form(user_id, existing_data=None):
         "This information will be securely stored and only used if you activate the \"I'm going to jail\" feature."
     )
     
+    # Escape values inserted into HTML attributes or text nodes.
+    def field(name):
+        value = data.get(name, '')
+        return escape('' if value is None else str(value), quote=True)
+
     # Create the HTML form
     html = f"""
     <div class="emergency-form-container" style="max-width: 800px; margin: 0 auto; padding: 20px; background-color: #ffffff; border-radius: 10px; box-shadow: 0 4px 8px rgba(0,0,0,0.2);">
@@ -243,40 +249,40 @@ def generate_emergency_info_form(user_id, existing_data=None):
         </div>
         
         <form id="emergencyInfoForm" action="/api/emergency/collect-info" method="POST">
-            <input type="hidden" name="user_id" value="{user_id}">
+            <input type="hidden" name="user_id" value="{escape(str(user_id), quote=True)}">
             
             <div class="form-section" style="margin-bottom: 25px;">
                 <h3 style="color: #303030; border-bottom: 1px solid #d0d0d0; padding-bottom: 10px;">Personal Information</h3>
                 
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label for="full_name" style="display: block; margin-bottom: 5px; font-weight: bold;">Legal Full Name:</label>
-                    <input type="text" id="full_name" name="full_name" value="{data.get('full_name', '')}" required 
+                    <input type="text" id="full_name" name="full_name" value="{field('full_name')}" required
                            style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">
                     <div class="field-tip" style="font-size: 0.8em; color: #707070; margin-top: 3px;">Enter your name exactly as it appears on your ID</div>
                 </div>
                 
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label for="date_of_birth" style="display: block; margin-bottom: 5px; font-weight: bold;">Date of Birth:</label>
-                    <input type="date" id="date_of_birth" name="date_of_birth" value="{data.get('date_of_birth', '')}" required
+                    <input type="date" id="date_of_birth" name="date_of_birth" value="{field('date_of_birth')}" required
                            style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">
                 </div>
                 
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label for="home_address" style="display: block; margin-bottom: 5px; font-weight: bold;">Home Address:</label>
                     <textarea id="home_address" name="home_address" required rows="3"
-                              style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">{data.get('home_address', '')}</textarea>
+                              style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">{field('home_address')}</textarea>
                 </div>
                 
                 <div class="form-row" style="display: flex; gap: 15px; margin-bottom: 15px;">
                     <div style="flex: 1;">
                         <label for="phone" style="display: block; margin-bottom: 5px; font-weight: bold;">Phone Number:</label>
-                        <input type="tel" id="phone" name="phone" value="{data.get('phone', '')}" 
+                        <input type="tel" id="phone" name="phone" value="{field('phone')}"
                                style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">
                     </div>
                     
                     <div style="flex: 1;">
                         <label for="email" style="display: block; margin-bottom: 5px; font-weight: bold;">Email Address:</label>
-                        <input type="email" id="email" name="email" value="{data.get('email', '')}" 
+                        <input type="email" id="email" name="email" value="{field('email')}"
                                style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">
                     </div>
                 </div>
@@ -299,13 +305,13 @@ def generate_emergency_info_form(user_id, existing_data=None):
                 
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label for="identification_number" style="display: block; margin-bottom: 5px; font-weight: bold;">ID Number:</label>
-                    <input type="text" id="identification_number" name="identification_number" value="{data.get('identification_number', '')}" required
+                    <input type="text" id="identification_number" name="identification_number" value="{field('identification_number')}" required
                            style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">
                 </div>
                 
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label for="identification_state" style="display: block; margin-bottom: 5px; font-weight: bold;">Issuing State/Country:</label>
-                    <input type="text" id="identification_state" name="identification_state" value="{data.get('identification_state', '')}" required
+                    <input type="text" id="identification_state" name="identification_state" value="{field('identification_state')}" required
                            style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">
                 </div>
             </div>
@@ -316,13 +322,13 @@ def generate_emergency_info_form(user_id, existing_data=None):
                 <div class="form-row" style="display: flex; gap: 15px; margin-bottom: 15px;">
                     <div style="flex: 1;">
                         <label for="emergency_contact_name" style="display: block; margin-bottom: 5px; font-weight: bold;">Contact Name:</label>
-                        <input type="text" id="emergency_contact_name" name="emergency_contact_name" value="{data.get('emergency_contact_name', '')}"
+                        <input type="text" id="emergency_contact_name" name="emergency_contact_name" value="{field('emergency_contact_name')}"
                                style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">
                     </div>
                     
                     <div style="flex: 1;">
                         <label for="emergency_contact_relationship" style="display: block; margin-bottom: 5px; font-weight: bold;">Relationship:</label>
-                        <input type="text" id="emergency_contact_relationship" name="emergency_contact_relationship" value="{data.get('emergency_contact_relationship', '')}"
+                        <input type="text" id="emergency_contact_relationship" name="emergency_contact_relationship" value="{field('emergency_contact_relationship')}"
                                style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">
                     </div>
                 </div>
@@ -330,13 +336,13 @@ def generate_emergency_info_form(user_id, existing_data=None):
                 <div class="form-row" style="display: flex; gap: 15px; margin-bottom: 15px;">
                     <div style="flex: 1;">
                         <label for="emergency_contact_phone" style="display: block; margin-bottom: 5px; font-weight: bold;">Contact Phone:</label>
-                        <input type="tel" id="emergency_contact_phone" name="emergency_contact_phone" value="{data.get('emergency_contact_phone', '')}"
+                        <input type="tel" id="emergency_contact_phone" name="emergency_contact_phone" value="{field('emergency_contact_phone')}"
                                style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">
                     </div>
                     
                     <div style="flex: 1;">
                         <label for="emergency_contact_email" style="display: block; margin-bottom: 5px; font-weight: bold;">Contact Email:</label>
-                        <input type="email" id="emergency_contact_email" name="emergency_contact_email" value="{data.get('emergency_contact_email', '')}"
+                        <input type="email" id="emergency_contact_email" name="emergency_contact_email" value="{field('emergency_contact_email')}"
                                style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">
                     </div>
                 </div>
@@ -348,14 +354,14 @@ def generate_emergency_info_form(user_id, existing_data=None):
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label for="known_allergies" style="display: block; margin-bottom: 5px; font-weight: bold;">Known Allergies/Medical Conditions:</label>
                     <textarea id="known_allergies" name="known_allergies" rows="2"
-                              style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">{data.get('known_allergies', '')}</textarea>
+                              style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">{field('known_allergies')}</textarea>
                     <div class="field-tip" style="font-size: 0.8em; color: #707070; margin-top: 3px;">Important for ensuring your safety while in custody</div>
                 </div>
                 
                 <div class="form-group" style="margin-bottom: 15px;">
                     <label for="additional_notes" style="display: block; margin-bottom: 5px; font-weight: bold;">Additional Notes:</label>
                     <textarea id="additional_notes" name="additional_notes" rows="3"
-                              style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">{data.get('additional_notes', '')}</textarea>
+                              style="width: 100%; padding: 8px; border: 1px solid #c0c0c0; border-radius: 4px;">{field('additional_notes')}</textarea>
                 </div>
             </div>
             
@@ -390,7 +396,7 @@ def generate_emergency_info_form(user_id, existing_data=None):
     </div>
     
     <script>
-        document.getElementById('emergencyInfoForm').addEventListener('submit', function(e) {
+        document.getElementById('emergencyInfoForm').addEventListener('submit', function(e) {{
             e.preventDefault();
             
             // In a real implementation, this would submit the form data to the server
@@ -399,7 +405,7 @@ def generate_emergency_info_form(user_id, existing_data=None):
             alert('Emergency information saved successfully.');
             
             // The form would typically redirect or update UI here
-        });
+        }});
     </script>
     """
     
@@ -480,58 +486,58 @@ def generate_emergency_button(user_has_info=False, tokens_sufficient=False):
         </div>
         
         <style>
-            @keyframes pulse {
-                0% {
+            @keyframes pulse {{
+                0% {{
                     transform: scale(1);
                     opacity: 0.6;
-                }
-                70% {
+                }}
+                70% {{
                     transform: scale(1.3);
                     opacity: 0;
-                }
-                100% {
+                }}
+                100% {{
                     transform: scale(1.3);
                     opacity: 0;
-                }
-            }
+                }}
+            }}
             
-            #emergency-button:hover:not(:disabled) {
+            #emergency-button:hover:not(:disabled) {{
                 transform: scale(1.05);
                 box-shadow: 0 8px 40px rgba(255,0,0,0.4);
-            }
+            }}
             
-            #emergency-button:active:not(:disabled) {
+            #emergency-button:active:not(:disabled) {{
                 transform: scale(0.98);
-            }
+            }}
             
-            #emergency-button.disabled {
+            #emergency-button.disabled {{
                 background-color: #803030;
                 cursor: not-allowed;
                 opacity: 0.7;
-            }
+            }}
             
             #emergency-button.disabled .pulse, 
-            #emergency-button.disabled .pulse.delay {
+            #emergency-button.disabled .pulse.delay {{
                 animation: none;
                 opacity: 0;
-            }
+            }}
         </style>
         
         <script>
-            document.getElementById('emergency-button').addEventListener('click', function(e) {
-                if (this.classList.contains('disabled')) {
+            document.getElementById('emergency-button').addEventListener('click', function(e) {{
+                if (this.classList.contains('disabled')) {{
                     e.preventDefault();
                     alert('You must provide emergency information and have sufficient tokens before using this feature.');
                     return;
-                }
+                }}
                 
-                if (confirm('WARNING: Only activate this feature if you are actually being arrested. This will initiate the emergency bail process. Continue?')) {
+                if (confirm('WARNING: Only activate this feature if you are actually being arrested. This will initiate the emergency bail process. Continue?')) {{
                     // In a real implementation, this would call the emergency API
                     alert('Emergency bail process activated. The system will begin scanning jail databases for your booking information.');
                     
                     // The app would transition to the emergency status screen
-                }
-            });
+                }}
+            }});
         </script>
     </div>
     """

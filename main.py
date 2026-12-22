@@ -878,6 +878,66 @@ class EngineeringTeam:
                     elif action == 'set':
                         new_path = input("Enter the full path to the project folder: ").strip()
 
+                        if new_path:
+                            if self.set_project_path(new_path):
+                                print(f"Project path updated to: {self.project_path}")
+                                self.save_config()
+                        else:
+                            print("No path provided. Project path not changed.")
+                    else:
+                        print(f"Unknown action: '{action}'. Use 'set' or 'view'.")
+
+                elif command == 'browse':
+                    self._browse_directories()
+
+                elif command == 'dialog':
+                    self._open_file_dialog()
+
+                elif command == 'clone':
+                    repo_url = input("Enter Git repository URL to clone: ").strip()
+                    if not repo_url:
+                        print("No repository URL provided. Operation cancelled.")
+                    else:
+                        # Optional target directory
+                        target_dir = input("Enter target directory (leave empty for default): ").strip()
+                        if not target_dir:
+                            target_dir = None
+
+                        # Execute the clone operation
+                        self.clone_project(repo_url, target_dir)
+
+                elif command == 'integrate':
+                    print(f"Current project path: {self.project_path}")
+                    confirm = input("Do you want to integrate AI CEO into this project? (y/n): ").lower()
+                    if confirm == 'y':
+                        missing_components = self.analyze_project()
+                        self.integrate_ai_ceo(self.project_path, missing_components)
+                    else:
+                        print("Integration cancelled.")
+
+                elif command == 'tasks':
+                    self._handle_tasks_command()
+
+                elif command == 'exit':
+                    if self.running_thread and self.running_thread.is_alive():
+                        print("Stopping AI CEO before exit...")
+                        self.stop()
+                    # Also stop the task manager
+                    task_manager.stop()
+                    print("Exiting AI CEO Management System")
+                    break
+
+                else:
+                    print(f"Unknown command: '{command}'. Type 'help' for a list of commands.")
+
+            except KeyboardInterrupt:
+                print("\nOperation interrupted. Type 'exit' to quit.")
+            except Exception as e:
+                print(f"Error executing command: {str(e)}")
+                if self.debug_mode:
+                    import traceback
+                    traceback.print_exc()
+
     def _handle_tasks_command(self):
         """Handle task management commands"""
         print("\nTask Management")
@@ -1037,66 +1097,6 @@ class EngineeringTeam:
             print(f"Unknown action: {action}")
             print("Use: status, list, run, info <task_id>")
 
-                        if new_path:
-                            if self.set_project_path(new_path):
-                                print(f"Project path updated to: {self.project_path}")
-                                self.save_config()
-                        else:
-                            print("No path provided. Project path not changed.")
-                    else:
-                        print(f"Unknown action: '{action}'. Use 'set' or 'view'.")
-                
-                elif command == 'browse':
-                    self._browse_directories()
-                
-                elif command == 'dialog':
-                    self._open_file_dialog()
-                
-                elif command == 'clone':
-                    repo_url = input("Enter Git repository URL to clone: ").strip()
-                    if not repo_url:
-                        print("No repository URL provided. Operation cancelled.")
-                    else:
-                        # Optional target directory
-                        target_dir = input("Enter target directory (leave empty for default): ").strip()
-                        if not target_dir:
-                            target_dir = None
-                        
-                        # Execute the clone operation
-                        self.clone_project(repo_url, target_dir)
-                
-                elif command == 'integrate':
-                    print(f"Current project path: {self.project_path}")
-                    confirm = input("Do you want to integrate AI CEO into this project? (y/n): ").lower()
-                    if confirm == 'y':
-                        missing_components = self.analyze_project()
-                        self.integrate_ai_ceo(self.project_path, missing_components)
-                    else:
-                        print("Integration cancelled.")
-                
-                elif command == 'tasks':
-                    self._handle_tasks_command()
-                    
-                elif command == 'exit':
-                    if self.running_thread and self.running_thread.is_alive():
-                        print("Stopping AI CEO before exit...")
-                        self.stop()
-                    # Also stop the task manager
-                    task_manager.stop()
-                    print("Exiting AI CEO Management System")
-                    break
-                
-                else:
-                    print(f"Unknown command: '{command}'. Type 'help' for a list of commands.")
-            
-            except KeyboardInterrupt:
-                print("\nOperation interrupted. Type 'exit' to quit.")
-            except Exception as e:
-                print(f"Error executing command: {str(e)}")
-                if self.debug_mode:
-                    import traceback
-                    traceback.print_exc()
-    
     def _browse_directories(self):
         """Interactive directory browser to select a project folder"""
         current_dir = os.getcwd()
