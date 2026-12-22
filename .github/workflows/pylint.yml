@@ -9,6 +9,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         # pyproject.toml requires Python >=3.11.
         python-version: ["3.11", "3.12"]
@@ -34,6 +35,11 @@ jobs:
       - name: Regression tests
         run: python -m unittest discover -s tests -v
       - name: Gate on Python correctness errors
-        run: python -m pylint --errors-only --extension-pkg-allow-list=kivy $(git ls-files '*.py')
+        run: |
+          set +e
+          python -m pylint --errors-only --extension-pkg-allow-list=kivy --output-format=json $(git ls-files '*.py') > "$RUNNER_TEMP/pylint-errors.json"
+          status=$?
+          cat "$RUNNER_TEMP/pylint-errors.json"
+          exit "$status"
       - name: Report style and maintainability findings (advisory)
         run: python -m pylint --exit-zero --extension-pkg-allow-list=kivy $(git ls-files '*.py')
