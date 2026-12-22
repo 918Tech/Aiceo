@@ -8,6 +8,9 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # Astroid imports Kivy extension modules; Kivy must not consume Pylint CLI arguments.
+      KIVY_NO_ARGS: "1"
     strategy:
       fail-fast: false
       matrix:
@@ -29,7 +32,7 @@ jobs:
           subprocess.check_call([sys.executable, "-m", "pip", "install", "pylint==4.2.1", *dependencies])
           PY
           sudo apt-get update
-          sudo apt-get install -y python3-tk
+          sudo apt-get install -y python3-tk xvfb xauth
       - name: Compile Python source
         run: python -m compileall -q .
       - name: Regression tests
@@ -37,7 +40,7 @@ jobs:
       - name: Gate on Python correctness errors
         run: |
           set +e
-          python -m pylint --errors-only --extension-pkg-allow-list=kivy --output-format=json $(git ls-files '*.py') > "$RUNNER_TEMP/pylint-errors.json"
+          xvfb-run -a python -m pylint --errors-only --extension-pkg-allow-list=kivy --output-format=json $(git ls-files '*.py') > "$RUNNER_TEMP/pylint-errors.json"
           status=$?
           cat "$RUNNER_TEMP/pylint-errors.json"
           exit "$status"
@@ -49,4 +52,4 @@ jobs:
           path: ${{ runner.temp }}/pylint-errors.json
           if-no-files-found: ignore
       - name: Report style and maintainability findings (advisory)
-        run: python -m pylint --exit-zero --extension-pkg-allow-list=kivy $(git ls-files '*.py')
+        run: xvfb-run -a python -m pylint --exit-zero --extension-pkg-allow-list=kivy $(git ls-files '*.py')
